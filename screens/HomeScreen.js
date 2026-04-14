@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { View, Text, TextInput, Button, TouchableOpacity } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export default function HomeScreen({ navigation }) {
+export default function HomeScreen({ navigation, setLogueado }) {
   const [texto, setTexto] = useState("");
   const [lista, setLista] = useState([]);
 
@@ -18,6 +18,7 @@ export default function HomeScreen({ navigation }) {
     const cargarDatos = async () => {
       try {
         const datos = await AsyncStorage.getItem("tareas");
+
         if (datos !== null) {
           setLista(JSON.parse(datos));
         }
@@ -34,7 +35,7 @@ export default function HomeScreen({ navigation }) {
 
     const nuevaLista = [
       ...lista,
-      { id: Date.now().toString(), texto: texto, completado: false },
+      { id: Date.now().toString(), texto, completado: false },
     ];
 
     setLista(nuevaLista);
@@ -58,6 +59,11 @@ export default function HomeScreen({ navigation }) {
     const nuevaLista = lista.filter((_, i) => i !== index);
     setLista(nuevaLista);
     guardarDatos(nuevaLista);
+  };
+
+  const logout = async () => {
+    await AsyncStorage.removeItem("usuario");
+    setLogueado(false); // 🔥 clave
   };
 
   return (
@@ -95,11 +101,13 @@ export default function HomeScreen({ navigation }) {
         </View>
       ))}
 
-      {/* navegación */}
-      <Button
-        title="Ir a detalle"
-        onPress={() => navigation.navigate("Detail")}
-      />
+      <View style={{ marginTop: 20 }}>
+        <Button title="Ir a detalle" onPress={() => navigation.navigate("Detail")} />
+      </View>
+
+      <View style={{ marginTop: 10 }}>
+        <Button title="Cerrar sesión" color="red" onPress={logout} />
+      </View>
     </View>
   );
 }
